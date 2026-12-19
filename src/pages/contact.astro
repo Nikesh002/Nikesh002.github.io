@@ -137,28 +137,99 @@ const topics = [
 
             <button
               type="submit"
+              id="contact-submit-btn"
               class="pill-cta w-full justify-between pl-6 pr-2 py-2.5 text-sm bg-[var(--accent)] text-[#0a0a0d] font-semibold hover:opacity-95 cursor-pointer"
             >
-              <span>Send message</span>
+              <span id="contact-submit-label">Send message</span>
               <span class="pill-arrow w-8 h-8 bg-[#0a0a0d] text-white text-xs">→</span>
             </button>
+
+            <p id="contact-status" class="hidden text-xs font-mono text-[var(--accent)] pt-1"></p>
           </form>
         </div>
       </div>
     </div>
   </section>
 
-  <script is:inline>
+  <script
+    is:inline
+    define:vars={{
+      formsubmitEndpoint: SITE.newsletterDelivery.formsubmitEndpoint,
+      authorEmail: SITE.author.email,
+    }}
+  >
     (() => {
       const form = document.getElementById('contact-form');
-      form?.addEventListener('submit', (e) => {
+      const submitBtn = document.getElementById('contact-submit-btn');
+      const submitLabel = document.getElementById('contact-submit-label');
+      const statusEl = document.getElementById('contact-status');
+
+      form?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('c-name')?.value?.trim() || '';
+        const email = document.getElementById('c-email')?.value?.trim() || '';
         const topic = document.getElementById('c-topic')?.value || 'Inquiry';
-        const msg = document.getElementById('c-msg')?.value?.trim() || '';
-        const mailto = `mailto:thoratnikesh@gmail.com?subject=${encodeURIComponent(`[datawithnikesh] ${topic} — ${name}`)}&body=${encodeURIComponent(msg)}`;
-        window.location.href = mailto;
-        window.showSiteToast?.('Opening your email client to message Nikesh...');
+        const message = document.getElementById('c-msg')?.value?.trim() || '';
+        if (!name || !email || !message || !submitBtn) return;
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-75', 'cursor-wait');
+        if (submitLabel) submitLabel.textContent = 'Sending...';
+        statusEl?.classList.add('hidden');
+
+        try {
+          const res = await fetch(formsubmitEndpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              name,
+              email,
+              topic,
+              message,
+              _subject: `[datawithnikesh] ${topic} — ${name}`,
+              _template: 'table',
+              _captcha: 'false',
+              _honey: '',
+            }),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          const msgText = String(data?.message || '');
+          const ok = res.ok && (data?.success === true || data?.success === 'true');
+
+          if (ok) {
+            form.reset();
+            if (submitLabel) submitLabel.textContent = 'Message sent ✓';
+            if (statusEl) {
+              statusEl.textContent = 'Thanks! Your message has been delivered to Nikesh.';
+              statusEl.classList.remove('hidden');
+            }
+            window.showSiteToast?.('Message sent! Nikesh will get back to you soon.');
+          } else if (/activat/i.test(msgText)) {
+            if (statusEl) {
+              statusEl.textContent = `First-time FormSubmit activation sent to ${authorEmail} — click "Activate Form" in your inbox once.`;
+              statusEl.classList.remove('hidden');
+            }
+            window.showSiteToast?.(`Activation email sent to ${authorEmail} — click Activate Form once!`, 6500);
+          } else {
+            throw new Error(msgText || 'Send failed');
+          }
+        } catch {
+          if (statusEl) {
+            statusEl.textContent = `Could not send automatically. Email ${authorEmail} directly.`;
+            statusEl.classList.remove('hidden');
+          }
+          window.showSiteToast?.(`Could not send right now — please email ${authorEmail} directly.`, 5000);
+        } finally {
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-75', 'cursor-wait');
+            if (submitLabel) submitLabel.textContent = 'Send message';
+          }, 2500);
+        }
       });
     })();
   </script>

@@ -171,7 +171,14 @@ export const SITE = {
     category: 'Announcements',
     categoryId: '',
   },
-  newsletterFormAction: '', // Optional: paste Kit / Buttondown / MailerLite form action URL for live email capture
+  newsletterDelivery: {
+    // 'formsubmit' works for $0 with zero signup (emails signups & contact messages to thoratnikesh@gmail.com).
+    // Later, if you want automated bulk newsletters, switch provider to 'buttondown' or 'kit'.
+    provider: 'formsubmit' as 'formsubmit' | 'buttondown' | 'kit',
+    formsubmitEndpoint: 'https://formsubmit.co/ajax/thoratnikesh@gmail.com',
+    buttondownUsername: '',
+    customActionUrl: '',
+  },
 };
 
 export const EXPERIENCE: ExperienceItem[] = [

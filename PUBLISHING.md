@@ -59,7 +59,9 @@ Everything lives in one file: **`src/config/site.ts`**.
   1. Enable **Discussions** in your GitHub repo settings.
   2. Visit [giscus.app](https://giscus.app), enter `Nikesh002/Nikesh002.github.io`, and copy `data-repo-id` and `data-category-id`.
   3. Paste them into `SITE.comments` in `src/config/site.ts` and set `enabled: true`. Comments automatically match dark/light mode!
-- **Free Newsletter Delivery:**
-  - Connect a free-tier newsletter tool such as **Buttondown** (free up to 100 subscribers), **Kit (ConvertKit)** (free newsletter tier), or **Substack**, and point your subscribe form to it when you're ready to collect emails.
+- **Free Newsletter & Contact Delivery (FormSubmit — Active Out of the Box!):**
+  - All 5 **Subscribe** forms and the **Contact** form post directly via AJAX to **FormSubmit** (`https://formsubmit.co/ajax/thoratnikesh@gmail.com`, \$0 forever, no account required).
+  - **One-time activation:** Submit your own email once on `https://nikesh002.github.io/#newsletter`, open the activation email in `thoratnikesh@gmail.com`, and click **Activate Form**. From that moment on, every subscriber and contact inquiry lands straight in your inbox.
+  - **Optional upgrade for automated bulk email blasts:** Create a free **Buttondown** (`buttondown.com`) or **Kit** (`kit.com`) account and switch `SITE.newsletterDelivery.provider` in `src/config/site.ts`.
 - **Free Privacy-Friendly Analytics:**
   - **Cloudflare Web Analytics** (free, no cookies) or **Google Search Console** (free — submit `https://nikesh002.github.io/sitemap-index.xml` so Google indexes every new article fast).

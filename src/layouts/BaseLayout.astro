@@ -97,13 +97,19 @@ const ogImageUrl = new URL(SITE.author.avatar, Astro.site ?? SITE.seo.siteUrl).t
       <span id="site-toast-text">Subscribed!</span>
     </div>
 
-    <script is:inline>
+    <script
+      is:inline
+      define:vars={{
+        newsletterDelivery: SITE.newsletterDelivery,
+        authorEmail: SITE.author.email,
+      }}
+    >
       (() => {
         const toast = document.getElementById('site-toast');
         const toastText = document.getElementById('site-toast-text');
         let toastTimer;
 
-        window.showSiteToast = (msg) => {
+        window.showSiteToast = (msg, duration = 4200) => {
           if (!toast || !toastText) return;
           toastText.textContent = msg;
           toast.classList.remove('opacity-0', 'translate-y-2');
@@ -112,17 +118,112 @@ const ogImageUrl = new URL(SITE.author.avatar, Astro.site ?? SITE.seo.siteUrl).t
           toastTimer = setTimeout(() => {
             toast.classList.add('opacity-0', 'translate-y-2');
             toast.classList.remove('opacity-100', 'translate-y-0');
-          }, 3200);
+          }, duration);
         };
 
+        // Clicking header "Subscribe" while on homepage smoothly focuses the newsletter input
+        document.querySelectorAll('a[href="/#newsletter"]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            const target = document.getElementById('newsletter');
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('nl-email')?.focus(), 450);
+          });
+        });
+
         document.querySelectorAll('[data-newsletter-form]').forEach((form) => {
-          form.addEventListener('submit', (e) => {
+          form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const input = form.querySelector('input[type="email"]');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const labelSpan = submitBtn?.querySelector('span:first-child');
             const email = input?.value?.trim();
-            if (!email) return;
-            input.value = '';
-            window.showSiteToast(`You're on the list (${email}) — configure Kit/Buttondown in site.ts for live delivery.`);
+            if (!email || !submitBtn) return;
+
+            const originalLabel = labelSpan ? labelSpan.textContent : submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-wait');
+            if (labelSpan) labelSpan.textContent = 'Joining...';
+
+            try {
+              if (
+                newsletterDelivery.provider === 'buttondown' &&
+                newsletterDelivery.buttondownUsername
+              ) {
+                const body = new URLSearchParams({ email, embed: '1' });
+                const res = await fetch(
+                  `https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(
+                    newsletterDelivery.buttondownUsername
+                  )}`,
+                  { method: 'POST', body, mode: 'no-cors' }
+                );
+                if (res) {
+                  input.value = '';
+                  if (labelSpan) labelSpan.textContent = 'Subscribed ✓';
+                  window.showSiteToast(`Subscribed (${email})! Check your inbox to confirm.`);
+                }
+              } else if (
+                newsletterDelivery.provider === 'kit' &&
+                newsletterDelivery.customActionUrl
+              ) {
+                const body = new URLSearchParams({ email_address: email });
+                await fetch(newsletterDelivery.customActionUrl, {
+                  method: 'POST',
+                  body,
+                  mode: 'no-cors',
+                });
+                input.value = '';
+                if (labelSpan) labelSpan.textContent = 'Subscribed ✓';
+                window.showSiteToast(`Subscribed (${email})! Check your inbox to confirm.`);
+              } else {
+                // Default: Free FormSubmit AJAX delivery straight to authorEmail
+                const res = await fetch(newsletterDelivery.formsubmitEndpoint, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                  },
+                  body: JSON.stringify({
+                    email,
+                    source_page: window.location.pathname,
+                    subscribed_at: new Date().toISOString(),
+                    _subject: 'New datawithnikesh Newsletter Subscriber',
+                    _template: 'table',
+                    _captcha: 'false',
+                    _honey: '',
+                  }),
+                });
+
+                const data = await res.json().catch(() => ({}));
+                const msgText = String(data?.message || '');
+                const ok = res.ok && (data?.success === true || data?.success === 'true');
+
+                if (ok) {
+                  input.value = '';
+                  if (labelSpan) labelSpan.textContent = 'Subscribed ✓';
+                  window.showSiteToast(`You're subscribed (${email})! Welcome to the Tuesday DataOps Dispatch.`);
+                } else if (/activat/i.test(msgText)) {
+                  window.showSiteToast(
+                    `First-time activation email sent to ${authorEmail} — click "Activate Form" in your inbox once to go live!`,
+                    6500
+                  );
+                } else {
+                  throw new Error(msgText || 'Subscription request failed');
+                }
+              }
+            } catch {
+              window.showSiteToast(
+                `Could not subscribe right now — please try again or email ${authorEmail}.`,
+                5000
+              );
+            } finally {
+              setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75', 'cursor-wait');
+                if (labelSpan && originalLabel) labelSpan.textContent = originalLabel;
+              }, 2400);
+            }
           });
         });
       })();
