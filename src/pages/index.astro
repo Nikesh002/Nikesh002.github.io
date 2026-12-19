@@ -127,8 +127,15 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
             </div>
 
             <div class="my-auto py-6 flex flex-col items-center text-center">
-              <div class="w-24 h-24 rounded-full bg-[#A596FB]/20 border-2 border-[#A596FB]/60 flex items-center justify-center font-display text-3xl font-semibold text-[#d7cffe]">
-                {SITE.author.initials}
+              <div class="w-32 h-32 rounded-full bg-[#A596FB]/20 border-2 border-[#A596FB]/70 overflow-hidden shadow-xl">
+                <img
+                  src={SITE.author.avatar}
+                  alt={SITE.author.name}
+                  width="128"
+                  height="128"
+                  loading="eager"
+                  class="w-full h-full object-cover object-top"
+                />
               </div>
               <p class="mt-4 font-display text-xl font-semibold">{SITE.author.name}</p>
               <p class="text-xs text-white/75 mt-1 max-w-[230px] leading-relaxed">{SITE.author.role}</p>
@@ -509,9 +516,14 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
           <div class="px-6 py-4 flex items-center gap-4 text-sm">
             <span class="font-mono text-xs uppercase tracking-wider text-[#727782] w-14 shrink-0">From</span>
             <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-[#4C33D8] text-white font-display text-xs font-semibold flex items-center justify-center">
-                {SITE.author.initials}
-              </span>
+              <img
+                src={SITE.author.avatar}
+                alt={SITE.author.name}
+                width="28"
+                height="28"
+                loading="lazy"
+                class="w-7 h-7 rounded-full object-cover object-top border border-[#4C33D8]/40 shrink-0"
+              />
               <span class="font-medium text-[#0f1115]">{SITE.author.name}</span>
               <span class="hidden sm:inline text-[#727782]">&lt;{SITE.author.email}&gt;</span>
             </div>

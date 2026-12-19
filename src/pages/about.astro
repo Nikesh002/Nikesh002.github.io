@@ -105,8 +105,15 @@ const focusAreas = [
         <div class="lg:col-span-5 space-y-4">
           <div class="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 space-y-6">
             <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/40 flex items-center justify-center font-display text-2xl font-semibold text-[var(--accent)]">
-                {SITE.author.initials}
+              <div class="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] border-2 border-[var(--accent)]/50 overflow-hidden shrink-0">
+                <img
+                  src={SITE.author.avatar}
+                  alt={SITE.author.name}
+                  width="64"
+                  height="64"
+                  loading="eager"
+                  class="w-full h-full object-cover object-top"
+                />
               </div>
               <div>
                 <div class="font-display text-lg font-semibold text-[var(--text-primary)]">{SITE.author.name}</div>
