@@ -104,18 +104,18 @@ const blogPostingJsonLd = {
 
         <!-- Right Metadata Panel -->
         <aside class="lg:col-span-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
-          <div class="flex items-center gap-3 pb-4 border-b border-[var(--border-hairline)]">
+          <div class="flex items-center gap-3.5 pb-4 border-b border-[var(--border-hairline)]">
             <img
               src={SITE.author.avatar}
               alt={SITE.author.name}
               width="48"
               height="48"
               loading="eager"
-              class="w-12 h-12 rounded-full object-cover object-[50%_20%] border border-[var(--accent)]/60 shrink-0"
+              class="w-12 h-12 rounded-full object-cover object-[50%_20%] border-2 border-[var(--accent)]/60 shrink-0"
             />
-            <div>
+            <div class="min-w-0">
               <div class="font-display font-semibold text-sm text-[var(--text-primary)]">{SITE.author.name}</div>
-              <div class="text-xs text-[var(--text-muted)]">{SITE.author.role}</div>
+              <div class="text-xs text-[var(--text-muted)] leading-snug mt-0.5">{SITE.author.role}</div>
             </div>
           </div>
 

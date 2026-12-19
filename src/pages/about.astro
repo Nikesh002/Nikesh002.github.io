@@ -52,27 +52,27 @@ const focusAreas = [
         <span class="text-[var(--text-primary)]">About</span>
       </nav>
 
-      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        <div class="lg:col-span-7 space-y-6">
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div class="lg:col-span-8 space-y-6">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
-            {SITE.author.role}
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0"></span>
+            <span>{SITE.author.role}</span>
           </div>
 
-          <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-tight">
+          <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-[1.08]">
             Hi, I am <span class="editorial-italic text-[var(--accent)] font-normal">{SITE.author.name}.</span>
           </h1>
 
-          <p class="text-lg sm:text-xl text-[var(--text-primary)] leading-relaxed">
+          <p class="text-lg sm:text-xl text-[var(--text-primary)] leading-relaxed max-w-2xl">
             {SITE.author.bioLead}{' '}
             <span class="text-[var(--accent)]">{SITE.author.bioHighlight}</span>
           </p>
 
-          <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+          <p class="text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
             {SITE.author.bioBody}
           </p>
 
-          <div class="pt-3 flex flex-wrap gap-3.5">
+          <div class="pt-3 flex flex-wrap items-center gap-3.5">
             <a
               href={SITE.author.linkedinUrl}
               target="_blank"
@@ -101,49 +101,75 @@ const focusAreas = [
           </div>
         </div>
 
-        <!-- Snapshot Card -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 space-y-6">
-            <div class="flex items-center gap-4">
-              <div class="w-20 h-20 rounded-2xl bg-[#12121a] border-2 border-[var(--accent)]/60 overflow-hidden shrink-0 shadow-md">
-                <img
-                  src={SITE.author.avatar}
-                  alt={SITE.author.name}
-                  width="80"
-                  height="80"
-                  loading="eager"
-                  class="w-full h-full object-cover object-[50%_20%]"
-                />
-              </div>
-              <div>
-                <div class="font-display text-lg font-semibold text-[var(--text-primary)]">{SITE.author.name}</div>
-                <div class="text-xs text-[var(--text-muted)]">
-                  {SITE.author.location} · {SITE.author.yearsExperience} Experience
-                </div>
-              </div>
-            </div>
+        <!-- Full-Bleed Studio Portrait Card (matching Homepage 4:4.8 proportion) -->
+        <div class="lg:col-span-4 w-full max-w-md mx-auto lg:max-w-none">
+          <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-[#12121a] aspect-[4/4.8] shadow-2xl group">
+            <img
+              src={SITE.author.avatar}
+              alt={SITE.author.name}
+              width="720"
+              height="960"
+              loading="eager"
+              class="absolute inset-0 w-full h-full object-cover object-[50%_18%] transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+            <div
+              aria-hidden="true"
+              class="absolute inset-0 bg-gradient-to-t from-[#0a0a0d] via-[#0a0a0d]/35 to-transparent"
+            ></div>
 
-            <div class="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
-              {SITE.author.credentials.map((cred) => (
-                <div class="py-3.5 flex items-center justify-between gap-3 text-sm">
-                  {cred.url ? (
-                    <a
-                      href={cred.url}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      class="text-[var(--text-primary)] hover:text-[var(--accent)] font-medium transition-colors"
-                    >
-                      {cred.title}<span class="whitespace-nowrap">&nbsp;↗</span>
-                    </a>
-                  ) : (
-                    <span class="text-[var(--text-primary)] font-medium">{cred.title}</span>
-                  )}
-                  <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">{cred.meta}</span>
+            <div class="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between text-white">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#0a0a0d]/65 backdrop-blur-md border border-white/15 text-[#d7cffe]">
+                  GCP Professional DE
+                </span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-[#0a0a0d]/65 backdrop-blur-md border border-white/15 text-white/90">
+                  {SITE.author.yearsExperience}
+                </span>
+              </div>
+
+              <div>
+                <div class="font-display text-2xl font-semibold leading-tight drop-shadow-sm">
+                  {SITE.author.name}
                 </div>
-              ))}
+                <div class="text-xs text-white/85 mt-1 leading-relaxed">{SITE.author.role}</div>
+                <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-[11px] font-mono text-white/75">
+                  <span>{SITE.author.location}</span>
+                  <a
+                    href={SITE.author.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="text-[#c7bdfc] hover:text-white underline underline-offset-2"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Full-Width Verified Credentials Strip -->
+      <div class="mt-14 pt-8 border-t border-[var(--border-hairline)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        {SITE.author.credentials.map((cred) => (
+          <div class="h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div class="font-mono text-[11px] text-[var(--accent)]">{cred.meta}</div>
+            {cred.url ? (
+              <a
+                href={cred.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="font-display font-medium text-sm sm:text-[15px] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors leading-snug"
+              >
+                {cred.title}<span class="whitespace-nowrap">&nbsp;↗</span>
+              </a>
+            ) : (
+              <div class="font-display font-medium text-sm sm:text-[15px] text-[var(--text-primary)] leading-snug">
+                {cred.title}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -230,11 +256,11 @@ const focusAreas = [
           Licenses &amp; <span class="editorial-italic text-[#4C33D8] font-normal">certifications</span>
         </h2>
 
-        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
           {CERTIFICATIONS.map((cert) => (
             <div
               class:list={[
-                'rounded-2xl border p-5 flex items-start justify-between gap-4 transition-colors',
+                'h-full rounded-2xl border p-5 flex items-center justify-between gap-4 transition-colors',
                 cert.highlight
                   ? 'bg-white border-[#4C33D8]/35 shadow-sm'
                   : 'bg-white/70 border-black/10',
@@ -267,26 +293,40 @@ const focusAreas = [
       </div>
 
       <!-- Education & Honors -->
-      <div class="pt-12 border-t border-black/12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5">
+      <div class="pt-12 border-t border-black/12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-5 flex flex-col">
           <div class="font-mono text-xs uppercase tracking-wider text-[#696f7b]">Education</div>
-          <div class="mt-4 rounded-3xl bg-white border border-black/10 p-6 sm:p-7">
-            <div class="font-mono text-xs text-[#4C33D8]">{EDUCATION.period} · {EDUCATION.grade}</div>
-            <h3 class="mt-2 font-display text-xl font-semibold text-[#0f1115]">{EDUCATION.degree}</h3>
-            <p class="mt-1 text-sm text-[#54595f]">{EDUCATION.institution}</p>
+          <div class="mt-4 flex-1 rounded-3xl bg-white border border-black/10 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div>
+              <div class="font-mono text-xs text-[#4C33D8]">{EDUCATION.period} · {EDUCATION.grade}</div>
+              <h3 class="mt-2 font-display text-xl font-semibold text-[#0f1115]">{EDUCATION.degree}</h3>
+              <p class="mt-1 text-sm text-[#54595f]">{EDUCATION.institution}</p>
+            </div>
+            <div class="pt-4 border-t border-black/10">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-[#696f7b] mb-2.5">Core Stack</div>
+              <div class="flex flex-wrap gap-1.5">
+                {['BigQuery', 'Dataflow', 'Cloud Composer', 'Pub/Sub', 'Snowflake', 'Python', 'SQL', 'Terraform'].map((skill) => (
+                  <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[#f4f3f6] text-[#3a3f47]">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7">
+        <div class="lg:col-span-7 flex flex-col">
           <div class="font-mono text-xs uppercase tracking-wider text-[#696f7b]">Honors &amp; recognition</div>
-          <div class="mt-4 divide-y divide-black/10 rounded-3xl bg-white border border-black/10 px-6">
+          <div class="mt-4 flex-1 divide-y divide-black/10 rounded-3xl bg-white border border-black/10 px-6 flex flex-col justify-center">
             {AWARDS.map((a) => (
-              <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <div class="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                 <div>
                   <div class="font-display font-semibold text-base text-[#0f1115]">{a.title}</div>
-                  <p class="text-xs sm:text-sm text-[#54595f] mt-0.5">{a.detail}</p>
+                  <p class="text-xs sm:text-sm text-[#54595f] mt-0.5 leading-relaxed">{a.detail}</p>
                 </div>
-                <span class="font-mono text-xs text-[#4C33D8] shrink-0">{a.org} · {a.year}</span>
+                <span class="font-mono text-xs text-[#4C33D8] text-left sm:text-right whitespace-nowrap shrink-0">
+                  {a.org} · {a.year}
+                </span>
               </div>
             ))}
           </div>

@@ -40,9 +40,9 @@ const workflowSteps = [
       </div>
 
       <!-- 4-Step Path Grid -->
-      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         {workflowSteps.map((step) => (
-          <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+          <div class="h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col">
             <span class="font-mono text-xs text-[var(--accent)]">{step.num}</span>
             <h2 class="mt-2 font-display text-xl font-semibold text-[var(--text-primary)]">{step.title}</h2>
             <p class="mt-1.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{step.desc}</p>

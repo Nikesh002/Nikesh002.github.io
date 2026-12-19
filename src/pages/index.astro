@@ -21,8 +21,8 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
       <div class="max-w-4xl mx-auto text-center">
         <!-- Schedule Badge -->
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
-          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse"></span>
-          {SITE.hero.scheduleBadge}
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0"></span>
+          <span>{SITE.hero.scheduleBadge}</span>
         </div>
 
         <!-- Display Headline -->
@@ -83,9 +83,9 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
 
       <!-- Bottom Metrics Strip -->
       <div class="mt-16 pt-8 border-t border-[var(--border-hairline)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 w-full lg:w-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8 w-full lg:flex-1">
           {SITE.hero.metrics.map((m) => (
-            <div class="flex items-baseline gap-3">
+            <div class="flex items-baseline gap-2.5">
               <span class="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0">
                 {m.value}
               </span>
@@ -115,9 +115,9 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
         About me
       </div>
 
-      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <!-- Left Full-Bleed Editorial Portrait Card -->
-        <div class="lg:col-span-4">
+        <div class="lg:col-span-4 w-full max-w-md mx-auto lg:max-w-none">
           <div class="relative rounded-3xl overflow-hidden border border-black/15 bg-[#12121a] aspect-[4/4.8] shadow-xl group">
             <img
               src={SITE.author.avatar}
@@ -194,21 +194,22 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
           <!-- Hairline Credential Rows -->
           <div class="mt-12 border-t border-black/12 divide-y divide-black/12">
             {SITE.author.credentials.map((cred) => (
-              <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                 {cred.url ? (
                   <a
                     href={cred.url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    class="font-display font-medium text-base text-[#0f1115] hover:text-[#4C33D8] transition-colors inline-flex items-center gap-1.5"
+                    class="font-display font-medium text-base text-[#0f1115] hover:text-[#4C33D8] transition-colors leading-snug"
                   >
-                    <span>{cred.title}</span>
-                    <span class="text-xs text-[#4C33D8]" aria-hidden="true">↗</span>
+                    {cred.title}<span class="whitespace-nowrap text-xs text-[#4C33D8]">&nbsp;↗</span>
                   </a>
                 ) : (
-                  <span class="font-display font-medium text-base text-[#0f1115]">{cred.title}</span>
+                  <span class="font-display font-medium text-base text-[#0f1115] leading-snug">{cred.title}</span>
                 )}
-                <span class="font-mono text-xs text-[#696f7b]">{cred.meta}</span>
+                <span class="font-mono text-xs text-[#696f7b] sm:text-right whitespace-nowrap shrink-0">
+                  {cred.meta}
+                </span>
               </div>
             ))}
           </div>
@@ -523,14 +524,14 @@ const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
         <div class="divide-y divide-black/10">
           <div class="px-6 py-4 flex items-center gap-4 text-sm">
             <span class="font-mono text-xs uppercase tracking-wider text-[#727782] w-14 shrink-0">From</span>
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-3">
               <img
                 src={SITE.author.avatar}
                 alt={SITE.author.name}
-                width="28"
-                height="28"
+                width="32"
+                height="32"
                 loading="lazy"
-                class="w-7 h-7 rounded-full object-cover object-[50%_20%] border border-[#4C33D8]/40 shrink-0"
+                class="w-8 h-8 rounded-full object-cover object-[50%_20%] border border-[#4C33D8]/40 shrink-0"
               />
               <span class="font-medium text-[#0f1115]">{SITE.author.name}</span>
               <span class="hidden sm:inline text-[#727782]">&lt;{SITE.author.email}&gt;</span>

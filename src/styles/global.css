@@ -101,27 +101,29 @@
   --accent-soft: rgba(165, 150, 251, 0.14);
 }
 
-/* Pill CTA with inner arrow circle */
-.pill-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  border-radius: 9999px;
-  font-family: var(--font-display);
-  font-weight: 500;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-}
+@layer components {
+  /* Pill CTA with inner arrow circle */
+  .pill-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-radius: 9999px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
 
-.pill-cta:hover .pill-arrow {
-  transform: translateX(2px);
-}
+  .pill-cta:hover .pill-arrow {
+    transform: translateX(2px);
+  }
 
-.pill-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  transition: transform 0.2s ease;
+  .pill-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    transition: transform 0.2s ease;
+  }
 }
 
 /* Marquee animation */

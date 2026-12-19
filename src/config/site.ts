@@ -68,7 +68,7 @@ export const SITE = {
     writingSince: '2017',
     yearsExperience: '8+ yrs',
     initials: 'NT',
-    avatar: '/images/avatar.jpg',
+    avatar: '/images/nikesh-portrait.jpg',
     email: 'thoratnikesh@gmail.com',
     linkedinUrl: 'https://www.linkedin.com/in/nikesh-thorat/',
     githubUrl: 'https://github.com/Nikesh002',
