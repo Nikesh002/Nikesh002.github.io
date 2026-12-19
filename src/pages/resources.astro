@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, RESOURCES } from '../config/site';
+
+const workflowSteps = [
+  { num: '01', title: 'Ingest', desc: 'Schema-validated Pub/Sub topics, Datastream CDC, and Storage Write API templates.' },
+  { num: '02', title: 'Model', desc: 'Modular Bronze-Silver-Gold dbt models with partition-pruned incremental builds.' },
+  { num: '03', title: 'Optimize', desc: 'INFORMATION_SCHEMA FinOps views to spot expensive scans and slot contention.' },
+  { num: '04', title: 'Ship', desc: 'Multi-environment Terraform modules wired with Workload Identity CI/CD.' },
+];
+---
+
+<BaseLayout
+  title={`Resources & Open-Source Kits — ${SITE.brandName}`}
+  description="Open-source Terraform starter kits, BigQuery FinOps SQL packs, and interview study hubs built for Google Cloud Data Engineers."
+  currentPath="/resources/"
+>
+  <section class="bg-[var(--bg-canvas)] pt-10 pb-16 sm:pt-16 sm:pb-20">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="text-xs font-mono text-[var(--text-muted)] flex items-center gap-2">
+        <a href="/" class="hover:text-[var(--text-primary)]">Home</a>
+        <span>/</span>
+        <span class="text-[var(--text-primary)]">Resources</span>
+      </nav>
+
+      <div class="mt-8 max-w-3xl space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#E07A5F]"></span>
+          Open-source blueprints
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-tight">
+          Tools I built for{' '}
+          <span class="editorial-italic text-[var(--accent)] font-normal">Google Cloud</span> Data Engineers
+        </h1>
+
+        <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+          Reusable starter repositories, BigQuery diagnostic SQL packs, and architecture reference guides—all MIT licensed and built for real production teams.
+        </p>
+      </div>
+
+      <!-- 4-Step Path Grid -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {workflowSteps.map((step) => (
+          <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <span class="font-mono text-xs text-[var(--accent)]">{step.num}</span>
+            <h2 class="mt-2 font-display text-xl font-semibold text-[var(--text-primary)]">{step.title}</h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Resource Showcases -->
+  <section class="band-dark rounded-t-[28px] sm:rounded-t-[40px] py-16 sm:py-24 border-t border-white/10">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      {RESOURCES.map((res) => (
+        <div
+          id={res.slug}
+          class="scroll-mt-24 rounded-3xl border border-white/10 bg-[#131319] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+        >
+          <div class="lg:col-span-6 space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs text-[#787d8a]">{res.number} / {res.total}</span>
+              <span
+                class:list={[
+                  'font-mono text-[11px] px-2.5 py-0.5 rounded-full border',
+                  res.accent === 'coral'
+                    ? 'bg-[#E07A5F]/15 text-[#F29C84] border-[#E07A5F]/30'
+                    : 'bg-[#A596FB]/15 text-[#A596FB] border-[#A596FB]/30',
+                ]}
+              >
+                {res.badge}
+              </span>
+            </div>
+
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white">{res.title}</h2>
+              <p class="mt-1.5 font-mono text-xs text-[#A596FB]">{res.tagline}</p>
+              <p class="mt-3 text-sm sm:text-base text-[#a3a7b0] leading-relaxed">{res.description}</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              {res.stats.map((stat) => (
+                <span class="font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#c5c7d0]">
+                  {stat}
+                </span>
+              ))}
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-5">
+              <a
+                href={res.githubUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                class:list={[
+                  'pill-cta pl-5 pr-2 py-2 text-sm font-semibold text-[#0a0a0d]',
+                  res.accent === 'coral' ? 'bg-[#E07A5F]' : 'bg-[#A596FB]',
+                ]}
+              >
+                <span>Open on GitHub</span>
+                <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">↗</span>
+              </a>
+              <a href="/blog/" class="text-sm text-white/80 hover:text-white underline underline-offset-4">
+                Read companion guides →
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-white/10 bg-[#0a0a0e] overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                </div>
+                <span class="font-mono text-[11px] text-[#787d8a]">{res.slug}</span>
+              </div>
+              {res.cliCommand && (
+                <div class="px-4 py-2.5 border-b border-white/10 font-mono text-xs text-[#A596FB] overflow-x-auto whitespace-nowrap">
+                  <span class="text-[#787d8a] select-none">$ </span>{res.cliCommand}
+                </div>
+              )}
+              <pre class="p-4 font-mono text-xs text-[#cfd3dc] leading-relaxed overflow-x-auto"><code>{res.codePreview}</code></pre>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

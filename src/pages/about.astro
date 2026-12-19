@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  SITE,
+  EXPERIENCE,
+  CERTIFICATIONS,
+  EDUCATION,
+  AWARDS,
+  TESTIMONIALS,
+} from '../config/site';
+
+const focusAreas = [
+  {
+    num: '01',
+    title: 'Cross-Tenant GCP Migrations & Divestitures',
+    desc: 'Zero-data-loss enterprise separations (Dollar Tree–Family Dollar Customer360; Kroger–Albertsons DivestCo) with six-wave cutovers across BigQuery, Dataflow, Cloud Functions, and Pub/Sub.',
+  },
+  {
+    num: '02',
+    title: 'BigQuery FinOps & Query Performance',
+    desc: 'SQL refactoring, Capacitor partitioning/clustering, stored procedure optimization, and INFORMATION_SCHEMA profiling delivering 50%+ cost and latency improvements across 20+ pipelines.',
+  },
+  {
+    num: '03',
+    title: 'DataOps & Cloud Composer (Airflow) Automation',
+    desc: 'Automated DAG health tracking, Python/iCEDQ validation, GitHub Actions CI/CD, and dynamic SQL profiling that cut manual operational effort by 70–75%.',
+  },
+  {
+    num: '04',
+    title: 'Multi-Cloud Warehousing (GCP + Snowflake + Databricks)',
+    desc: 'Snowflake Streams, Snowpipe, Stages, and Stored Procedures alongside BigQuery and Databricks Lakehouse patterns for resilient enterprise analytics.',
+  },
+  {
+    num: '05',
+    title: 'AI-Ready Data Foundations & Agent Engineering',
+    desc: 'Schema discipline, data contracts, governance, and practical AI engineering backed by Claude Certified Architect and Google Gemini Enterprise Agent certifications.',
+  },
+];
+---
+
+<BaseLayout
+  title={`About ${SITE.author.name} — ${SITE.brandName}`}
+  description={`About ${SITE.author.name}: ${SITE.author.headline}`}
+  currentPath="/about/"
+>
+  <!-- Hero -->
+  <section class="bg-[var(--bg-canvas)] pt-10 pb-16 sm:pt-16 sm:pb-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="text-xs font-mono text-[var(--text-muted)] flex items-center gap-2">
+        <a href="/" class="hover:text-[var(--text-primary)]">Home</a>
+        <span>/</span>
+        <span class="text-[var(--text-primary)]">About</span>
+      </nav>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+            {SITE.author.role}
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-tight">
+            Hi, I am <span class="editorial-italic text-[var(--accent)] font-normal">{SITE.author.name}.</span>
+          </h1>
+
+          <p class="text-lg sm:text-xl text-[var(--text-primary)] leading-relaxed">
+            {SITE.author.bioLead}{' '}
+            <span class="text-[var(--accent)]">{SITE.author.bioHighlight}</span>
+          </p>
+
+          <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+            {SITE.author.bioBody}
+          </p>
+
+          <div class="pt-3 flex flex-wrap gap-3.5">
+            <a
+              href={SITE.author.linkedinUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="pill-cta pl-5 pr-2 py-2 text-sm bg-[var(--accent)] text-[#0a0a0d] font-semibold"
+            >
+              <span>Connect on LinkedIn</span>
+              <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">↗</span>
+            </a>
+            <a
+              href={SITE.author.githubUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="pill-cta pl-5 pr-2 py-2 text-sm border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+            >
+              <span>GitHub</span>
+              <span class="pill-arrow w-7 h-7 bg-[var(--accent-soft)] text-[var(--accent)] text-xs">↗</span>
+            </a>
+            <a
+              href="/contact/"
+              class="pill-cta pl-5 pr-2 py-2 text-sm border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+            >
+              <span>Get in touch</span>
+              <span class="pill-arrow w-7 h-7 bg-[var(--accent-soft)] text-[var(--accent)] text-xs">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Snapshot Card -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7 space-y-6">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/40 flex items-center justify-center font-display text-2xl font-semibold text-[var(--accent)]">
+                {SITE.author.initials}
+              </div>
+              <div>
+                <div class="font-display text-lg font-semibold text-[var(--text-primary)]">{SITE.author.name}</div>
+                <div class="text-xs text-[var(--text-muted)]">
+                  {SITE.author.location} · {SITE.author.yearsExperience} Experience
+                </div>
+              </div>
+            </div>
+
+            <div class="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+              {SITE.author.credentials.map((cred) => (
+                <div class="py-3.5 flex items-center justify-between gap-3 text-sm">
+                  {cred.url ? (
+                    <a
+                      href={cred.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="text-[var(--text-primary)] hover:text-[var(--accent)] font-medium transition-colors"
+                    >
+                      {cred.title}<span class="whitespace-nowrap">&nbsp;↗</span>
+                    </a>
+                  ) : (
+                    <span class="text-[var(--text-primary)] font-medium">{cred.title}</span>
+                  )}
+                  <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">{cred.meta}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Specializations (Light Band) -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+        <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+        Specializations
+      </div>
+      <h2 class="mt-3 font-display text-3xl sm:text-5xl font-semibold text-[#0f1115]">
+        What I <span class="editorial-italic text-[#4C33D8] font-normal">work on</span>
+      </h2>
+
+      <div class="mt-10 border-t border-black/12 divide-y divide-black/12">
+        {focusAreas.map((item) => (
+          <div class="py-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline">
+            <div class="md:col-span-1 font-mono text-sm text-[#4C33D8]">{item.num}</div>
+            <div class="md:col-span-4 font-display text-xl font-semibold text-[#0f1115]">{item.title}</div>
+            <div class="md:col-span-7 text-sm sm:text-base text-[#54595f] leading-relaxed">{item.desc}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Timeline (Dark Band) -->
+  <section class="band-dark rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-10 py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#9fa4b0]">
+        <span class="w-2 h-2 rounded-full bg-[#A596FB]"></span>
+        Career journey · 8+ years
+      </div>
+      <h2 class="mt-3 font-display text-3xl sm:text-5xl font-semibold text-white">
+        Experience &amp; <span class="editorial-italic text-[#A596FB] font-normal">production impact</span>
+      </h2>
+
+      <div class="mt-12 border-t border-white/10 divide-y divide-white/10">
+        {EXPERIENCE.map((exp, idx) => (
+          <div class="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-3 space-y-1">
+              <div class="font-mono text-xs text-[#A596FB]">{String(idx + 1).padStart(2, '0')} · {exp.period}</div>
+              <div class="font-display text-lg font-semibold text-white">{exp.company}</div>
+              <div class="text-xs text-[#787d8a]">{exp.location}</div>
+            </div>
+
+            <div class="lg:col-span-9 space-y-4">
+              <div>
+                <h3 class="font-display text-xl sm:text-2xl font-semibold text-white">{exp.role}</h3>
+                <p class="text-sm font-mono text-[#E07A5F] mt-1">{exp.project}</p>
+              </div>
+
+              <ul class="space-y-2 text-sm sm:text-base text-[#b5b9c4] list-disc pl-5 leading-relaxed">
+                {exp.highlights.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                {exp.stack.map((tech) => (
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#cfd3dc]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Certifications, Education, Awards & Recommendations (Light Band) -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-20 py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <!-- Certifications -->
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+          <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+          Verified credentials
+        </div>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-semibold text-[#0f1115]">
+          Licenses &amp; <span class="editorial-italic text-[#4C33D8] font-normal">certifications</span>
+        </h2>
+
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {CERTIFICATIONS.map((cert) => (
+            <div
+              class:list={[
+                'rounded-2xl border p-5 flex items-start justify-between gap-4 transition-colors',
+                cert.highlight
+                  ? 'bg-white border-[#4C33D8]/35 shadow-sm'
+                  : 'bg-white/70 border-black/10',
+              ]}
+            >
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[#4C33D8]">{cert.issuer}</span>
+                  <span class="text-[#9aa0ac]">·</span>
+                  <span class="font-mono text-[11px] text-[#696f7b]">{cert.issued}</span>
+                </div>
+                <h3 class="mt-1.5 font-display text-base sm:text-lg font-semibold text-[#0f1115] leading-snug">
+                  {cert.title}
+                </h3>
+              </div>
+              {cert.url && (
+                <a
+                  href={cert.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Verify ${cert.title}`}
+                  class="shrink-0 font-mono text-xs px-3 py-1.5 rounded-full border border-black/15 text-[#0f1115] hover:bg-[#4C33D8] hover:text-white hover:border-[#4C33D8] transition-colors"
+                >
+                  Verify ↗
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Education & Honors -->
+      <div class="pt-12 border-t border-black/12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5">
+          <div class="font-mono text-xs uppercase tracking-wider text-[#696f7b]">Education</div>
+          <div class="mt-4 rounded-3xl bg-white border border-black/10 p-6 sm:p-7">
+            <div class="font-mono text-xs text-[#4C33D8]">{EDUCATION.period} · {EDUCATION.grade}</div>
+            <h3 class="mt-2 font-display text-xl font-semibold text-[#0f1115]">{EDUCATION.degree}</h3>
+            <p class="mt-1 text-sm text-[#54595f]">{EDUCATION.institution}</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="font-mono text-xs uppercase tracking-wider text-[#696f7b]">Honors &amp; recognition</div>
+          <div class="mt-4 divide-y divide-black/10 rounded-3xl bg-white border border-black/10 px-6">
+            {AWARDS.map((a) => (
+              <div class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <div>
+                  <div class="font-display font-semibold text-base text-[#0f1115]">{a.title}</div>
+                  <p class="text-xs sm:text-sm text-[#54595f] mt-0.5">{a.detail}</p>
+                </div>
+                <span class="font-mono text-xs text-[#4C33D8] shrink-0">{a.org} · {a.year}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- LinkedIn Recommendations -->
+      <div class="pt-12 border-t border-black/12">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+          <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+          Recommendations
+        </div>
+        <h3 class="mt-3 font-display text-2xl sm:text-4xl font-semibold text-[#0f1115]">
+          What colleagues &amp; clients <span class="editorial-italic text-[#4C33D8] font-normal">say</span>
+        </h3>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          {TESTIMONIALS.map((t) => (
+            <blockquote class="rounded-3xl bg-white border border-black/10 p-6 sm:p-7 flex flex-col justify-between gap-4">
+              <p class="text-sm sm:text-base text-[#2b2f36] leading-relaxed">“{t.quote}”</p>
+              <footer class="pt-3 border-t border-black/10 flex items-center justify-between text-xs">
+                <span class="font-display font-semibold text-[#0f1115] text-sm">{t.author}</span>
+                <span class="font-mono text-[#696f7b]">{t.role}</span>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

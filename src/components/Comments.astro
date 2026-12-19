@@ -1,0 +1,92 @@
+---
+import { SITE } from '../config/site';
+
+const { comments } = SITE;
+---
+
+<section class="mt-14 pt-10 border-t border-[var(--border-hairline)]" aria-label="Comments">
+  <h2 class="font-display text-2xl font-semibold text-[var(--text-primary)]">
+    What's your <span class="editorial-italic text-[var(--accent)] font-normal">take?</span>
+  </h2>
+
+  {comments.enabled && comments.repoId && comments.categoryId ? (
+    <div id="giscus-container" class="mt-6"></div>
+  ) : (
+    <div class="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
+      <p class="font-medium text-[var(--text-primary)]">
+        Have a question or production tip on this topic?
+      </p>
+      <p class="mt-1.5 leading-relaxed">
+        Join the discussion on{' '}
+        <a
+          href={SITE.author.linkedinUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="text-[var(--accent)] underline underline-offset-4"
+        >
+          LinkedIn ↗
+        </a>{' '}
+        or open an issue/discussion on{' '}
+        <a
+          href={SITE.author.githubUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="text-[var(--accent)] underline underline-offset-4"
+        >
+          GitHub ↗
+        </a>.
+      </p>
+      <p class="mt-3 font-mono text-[11px] text-[var(--text-muted)]">
+        Owner note: Enable free GitHub Discussions comments (Giscus) anytime in src/config/site.ts → SITE.comments.
+      </p>
+    </div>
+  )}
+</section>
+
+{comments.enabled && comments.repoId && comments.categoryId && (
+  <script
+    is:inline
+    define:vars={{
+      repo: comments.repo,
+      repoId: comments.repoId,
+      category: comments.category,
+      categoryId: comments.categoryId,
+    }}
+  >
+    (() => {
+      const container = document.getElementById('giscus-container');
+      if (!container) return;
+
+      const getTheme = () =>
+        document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light';
+
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', repo);
+      script.setAttribute('data-repo-id', repoId);
+      script.setAttribute('data-category', category);
+      script.setAttribute('data-category-id', categoryId);
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'top');
+      script.setAttribute('data-theme', getTheme());
+      script.setAttribute('data-lang', 'en');
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      container.appendChild(script);
+
+      const syncTheme = () => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        iframe?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: getTheme() } } },
+          'https://giscus.app'
+        );
+      };
+
+      const observer = new MutationObserver(syncTheme);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    })();
+  </script>
+)}

@@ -1,0 +1,464 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comments from '../../components/Comments.astro';
+import { SITE } from '../../config/site';
+import { getPublishedPosts, formatDate, slugifyTopic } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[idx + 1] ?? null,
+      nextPost: posts[idx - 1] ?? null,
+      relatedPosts: posts.filter((p) => p.id !== post.id).slice(0, 5),
+    },
+  }));
+}
+
+const { post, prevPost, nextPost, relatedPosts } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const articleUrl = `${SITE.seo.siteUrl}/blog/${post.id}/`;
+const progressPct = post.data.course
+  ? Math.round((post.data.course.lesson / post.data.course.totalLessons) * 100)
+  : 0;
+
+const blogPostingJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  url: articleUrl,
+  keywords: [post.data.category, ...post.data.tags].join(', '),
+  author: {
+    '@type': 'Person',
+    name: SITE.author.name,
+    url: SITE.author.linkedinUrl,
+  },
+  publisher: {
+    '@type': 'Person',
+    name: SITE.author.name,
+  },
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} — ${SITE.brandName}`}
+  description={post.data.description}
+  currentPath={`/blog/${post.id}/`}
+  ogType="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  tags={[post.data.category, ...post.data.tags]}
+  jsonLd={blogPostingJsonLd}
+>
+  <article class="bg-[var(--bg-canvas)] pt-8 pb-20 sm:pt-12">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="text-xs font-mono text-[var(--text-muted)] flex flex-wrap items-center gap-2">
+        <a href="/" class="hover:text-[var(--text-primary)]">Home</a>
+        <span>/</span>
+        <a href="/blog/" class="hover:text-[var(--text-primary)]">Blog</a>
+        <span>/</span>
+        <a href={`/blog/?topic=${slugifyTopic(post.data.category)}`} class="text-[var(--accent)] hover:underline">
+          {post.data.category}
+        </a>
+      </nav>
+
+      <!-- Article Header Grid -->
+      <header class="mt-8 pb-10 border-b border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8">
+          {post.data.course && (
+            <a
+              href={`/courses/#${post.data.course.slug}`}
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)] hover:border-[var(--accent)] transition-colors mb-5"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+              {post.data.course.title} · Lesson {post.data.course.lesson} of {post.data.course.totalLessons}
+            </a>
+          )}
+
+          <h1 class="font-display text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-[1.12] tracking-tight">
+            {post.data.title}
+          </h1>
+
+          <p class="mt-5 text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+            {post.data.description}
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/blog/?topic=${slugifyTopic(tag)}`}
+                class="font-mono text-xs px-3 py-1 rounded-full border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Right Metadata Panel -->
+        <aside class="lg:col-span-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
+          <div class="flex items-center gap-3 pb-4 border-b border-[var(--border-hairline)]">
+            <span class="w-10 h-10 rounded-full bg-[var(--accent)] text-[#0a0a0d] font-display font-semibold text-sm flex items-center justify-center shrink-0">
+              {SITE.author.initials}
+            </span>
+            <div>
+              <div class="font-display font-semibold text-sm text-[var(--text-primary)]">{SITE.author.name}</div>
+              <div class="text-xs text-[var(--text-muted)]">{SITE.author.role}</div>
+            </div>
+          </div>
+
+          <dl class="divide-y divide-[var(--border-hairline)] text-sm">
+            <div class="py-2.5 flex items-center justify-between">
+              <dt class="text-[var(--text-muted)]">Published</dt>
+              <dd class="font-medium text-[var(--text-primary)]">{formatDate(post.data.pubDate)}</dd>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <dt class="text-[var(--text-muted)]">Reading time</dt>
+              <dd class="font-medium text-[var(--text-primary)]">{post.data.readingTime}</dd>
+            </div>
+            {post.data.repoUrl && (
+              <div class="py-2.5 flex items-center justify-between">
+                <dt class="text-[var(--text-muted)]">Source code</dt>
+                <dd>
+                  <a
+                    href={post.data.repoUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="font-medium text-[var(--accent)] hover:underline"
+                  >
+                    GitHub ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          <button
+            type="button"
+            data-copy-link={articleUrl}
+            class="w-full py-2.5 px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          >
+            Copy link
+          </button>
+        </aside>
+      </header>
+
+      <!-- Main Two-Column Article Body + Sticky Sidebar -->
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Left Main Column -->
+        <div class="lg:col-span-8 min-w-0">
+          {post.data.course && (
+            <div class="mb-9 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-mono font-semibold text-[var(--accent)]">
+                    {post.data.course.lesson} <span class="text-[var(--text-muted)] font-normal">/ {post.data.course.totalLessons}</span>
+                  </span>
+                  <span class="font-display font-medium text-[var(--text-primary)]">
+                    {post.data.course.title}
+                  </span>
+                </div>
+                <span class="font-mono text-xs text-[var(--text-muted)]">{post.data.course.module}</span>
+              </div>
+              <div class="mt-3 h-1.5 rounded-full bg-[var(--border-hairline)] overflow-hidden">
+                <div class="h-full rounded-full bg-[var(--accent)]" style={`width: ${progressPct}%`}></div>
+              </div>
+            </div>
+          )}
+
+          <!-- Rendered Markdown Content -->
+          <div class="article-prose" id="article-content">
+            <Content />
+          </div>
+
+          <!-- Source Code Terminal Box -->
+          {post.data.repoUrl && (
+            <div class="mt-12 rounded-3xl border border-[var(--border-hairline)] bg-[#0f0f15] text-white overflow-hidden">
+              <div class="px-5 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.03] font-mono text-xs">
+                <span class="text-[#A596FB]">$ git clone {post.data.repoUrl}.git</span>
+                <span class="text-[#787d8a]">MIT · free</span>
+              </div>
+              <div class="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div>
+                  <h3 class="font-display text-xl font-semibold text-white">Grab the runnable source code</h3>
+                  <p class="text-sm text-[#a3a7b0] mt-1">
+                    Includes Terraform modules, BigQuery DDL, and validation tests for this walkthrough.
+                  </p>
+                </div>
+                <a
+                  href={post.data.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="pill-cta shrink-0 pl-5 pr-2 py-2 text-sm bg-white text-[#0a0a0d] hover:bg-[#A596FB]"
+                >
+                  <span>Go to GitHub</span>
+                  <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">↗</span>
+                </a>
+              </div>
+            </div>
+          )}
+
+          <!-- Previous / Next Navigation -->
+          <nav aria-label="Article navigation" class="mt-12 pt-8 border-t border-[var(--border-hairline)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {prevPost ? (
+              <a
+                href={`/blog/${prevPost.id}/`}
+                class="p-5 rounded-2xl border border-[var(--border-hairline)] hover:border-[var(--accent)] transition-colors group"
+              >
+                <span class="font-mono text-xs text-[var(--text-muted)]">← Older article</span>
+                <div class="mt-1.5 font-display font-medium text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                  {prevPost.data.title}
+                </div>
+              </a>
+            ) : <div />}
+
+            {nextPost ? (
+              <a
+                href={`/blog/${nextPost.id}/`}
+                class="p-5 rounded-2xl border border-[var(--border-hairline)] hover:border-[var(--accent)] transition-colors text-left sm:text-right group"
+              >
+                <span class="font-mono text-xs text-[var(--text-muted)]">Newer article →</span>
+                <div class="mt-1.5 font-display font-medium text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                  {nextPost.data.title}
+                </div>
+              </a>
+            ) : <div />}
+          </nav>
+
+          <!-- Comments (Giscus / LinkedIn discussion fallback) -->
+          <Comments />
+
+          <!-- Keep Reading -->
+          <section class="mt-14 pt-10 border-t border-[var(--border-hairline)]">
+            <h2 class="font-display text-2xl font-semibold text-[var(--text-primary)]">
+              Keep <span class="editorial-italic text-[var(--accent)] font-normal">reading</span>
+            </h2>
+            <div class="mt-6 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+              {relatedPosts.map((rel, i) => (
+                <a
+                  href={`/blog/${rel.id}/`}
+                  class="py-4 flex items-center justify-between gap-4 group"
+                >
+                  <div class="flex items-baseline gap-4 min-w-0">
+                    <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-display font-medium text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate">
+                        {rel.data.title}
+                      </div>
+                      <div class="font-mono text-xs text-[var(--text-muted)] mt-0.5">
+                        {rel.data.category} · {rel.data.readingTime} · {formatDate(rel.data.pubDate)}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)]">→</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Sticky Sidebar -->
+        <aside class="hidden lg:block lg:col-span-4 sticky top-24 space-y-6">
+          <!-- Compact Newsletter Card -->
+          <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] leading-snug">
+              Level up your GCP Data Engineering,{' '}
+              <span class="editorial-italic text-[var(--accent)] font-normal">one Tuesday</span> at a time.
+            </h3>
+            <p class="mt-2 font-mono text-xs text-[var(--text-muted)]">
+              {SITE.newsletter.schedule}
+            </p>
+            <form data-newsletter-form class="mt-4 flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] p-1">
+              <label for="sidebar-email" class="sr-only">Email</label>
+              <input
+                id="sidebar-email"
+                type="email"
+                required
+                placeholder={SITE.newsletter.placeholder}
+                class="w-full bg-transparent px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Subscribe"
+                class="w-8 h-8 rounded-full bg-[var(--accent)] text-[#0a0a0d] font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                →
+              </button>
+            </form>
+            <p class="mt-2.5 text-[11px] text-[var(--text-muted)]">
+              Free. Join {SITE.newsletter.subscribers}.
+            </p>
+          </div>
+
+          <!-- Numbered On This Page TOC -->
+          {tocHeadings.length > 0 && (
+            <div class="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+              <div class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] mb-3.5">
+                On this page
+              </div>
+              <ol class="space-y-2.5 text-sm" id="desktop-toc">
+                {tocHeadings.map((h, i) => (
+                  <li class={h.depth === 3 ? 'pl-4' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="flex items-baseline gap-2.5 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors leading-snug"
+                    >
+                      <span class="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+
+              <div class="mt-5 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
+                <button type="button" data-copy-link={articleUrl} class="hover:text-[var(--accent)] cursor-pointer">
+                  Copy link
+                </button>
+                <span>·</span>
+                <a href="#top" class="hover:text-[var(--accent)]">Back to top ↑</a>
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <!-- Mobile Floating Contents Pill -->
+  {tocHeadings.length > 0 && (
+    <>
+      <button
+        type="button"
+        id="mobile-toc-btn"
+        class="lg:hidden fixed bottom-6 left-6 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)]/95 text-xs font-mono text-[var(--text-primary)] shadow-lg cursor-pointer"
+      >
+        <span>Contents</span>
+        <span class="px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+          {tocHeadings.length}
+        </span>
+      </button>
+
+      <div
+        id="mobile-toc-drawer"
+        class="hidden lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end"
+      >
+        <div class="w-full rounded-t-3xl bg-[var(--bg-card)] border-t border-[var(--border-strong)] p-6 max-h-[70vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">On this page</span>
+            <button type="button" id="close-mobile-toc" class="text-xs font-mono text-[var(--accent)] cursor-pointer">
+              Close ×
+            </button>
+          </div>
+          <ol class="space-y-3 text-sm">
+            {tocHeadings.map((h, i) => (
+              <li class={h.depth === 3 ? 'pl-4' : ''}>
+                <a
+                  href={`#${h.slug}`}
+                  class="mobile-toc-link flex items-baseline gap-2.5 text-[var(--text-primary)]"
+                >
+                  <span class="font-mono text-xs text-[var(--accent)]">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{h.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </>
+  )}
+
+  <script is:inline>
+    (() => {
+      // Copy link buttons
+      document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const url = window.location.href;
+          try {
+            await navigator.clipboard.writeText(url);
+            window.showSiteToast?.('Article link copied to clipboard');
+          } catch {
+            window.showSiteToast?.('Press Ctrl+C to copy URL');
+          }
+        });
+      });
+
+      // Enhance code blocks with language badge + Copy button
+      document.querySelectorAll('#article-content pre.astro-code').forEach((pre) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative my-7 rounded-2xl border border-[var(--border-hairline)] overflow-hidden';
+
+        const lang = pre.getAttribute('data-language') || 'code';
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between px-4 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-muted)]';
+        header.innerHTML = `<span class="uppercase">${lang}</span>`;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.textContent = 'Copy';
+        copyBtn.className = 'px-2.5 py-0.5 rounded-md border border-[var(--border-hairline)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(() => (copyBtn.textContent = 'Copy'), 1800);
+          } catch {}
+        });
+
+        header.appendChild(copyBtn);
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        pre.style.margin = '0';
+        pre.style.border = 'none';
+        pre.style.borderRadius = '0';
+        wrapper.appendChild(pre);
+      });
+
+      // Scroll-spy for Desktop TOC
+      const tocLinks = document.querySelectorAll('[data-toc-link]');
+      const headings = Array.from(document.querySelectorAll('#article-content h2, #article-content h3'));
+      if (tocLinks.length && headings.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.id;
+                tocLinks.forEach((link) => {
+                  const active = link.getAttribute('data-toc-link') === id;
+                  link.classList.toggle('text-[var(--accent)]', active);
+                  link.classList.toggle('font-medium', active);
+                });
+              }
+            });
+          },
+          { rootMargin: '-90px 0px -70% 0px' }
+        );
+        headings.forEach((h) => observer.observe(h));
+      }
+
+      // Mobile TOC drawer
+      const mobBtn = document.getElementById('mobile-toc-btn');
+      const mobDrawer = document.getElementById('mobile-toc-drawer');
+      const closeMob = document.getElementById('close-mobile-toc');
+      mobBtn?.addEventListener('click', () => mobDrawer?.classList.remove('hidden'));
+      closeMob?.addEventListener('click', () => mobDrawer?.classList.add('hidden'));
+      mobDrawer?.addEventListener('click', (e) => {
+        if (e.target === mobDrawer) mobDrawer.classList.add('hidden');
+      });
+      document.querySelectorAll('.mobile-toc-link').forEach((a) => {
+        a.addEventListener('click', () => mobDrawer?.classList.add('hidden'));
+      });
+    })();
+  </script>
+</BaseLayout>

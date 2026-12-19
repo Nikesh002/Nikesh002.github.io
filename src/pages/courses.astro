@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, COURSES } from '../config/site';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const totalLessons = COURSES.reduce((acc, c) => acc + c.lessons, 0);
+---
+
+<BaseLayout
+  title={`Courses & Tracks — ${SITE.brandName}`}
+  description="Free structured Google Cloud Data Engineering tracks covering BigQuery, Pub/Sub & Dataflow, dbt & Cloud Composer, and the PDE certification."
+  currentPath="/courses/"
+>
+  <!-- Hero with $0 Typographic Graphic -->
+  <section class="bg-[var(--bg-canvas)] pt-10 pb-16 sm:pt-16 sm:pb-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="text-xs font-mono text-[var(--text-muted)] flex items-center gap-2">
+        <a href="/" class="hover:text-[var(--text-primary)]">Home</a>
+        <span>/</span>
+        <span class="text-[var(--text-primary)]">Courses</span>
+      </nav>
+
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+            Free structured learning
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-tight">
+            Learn GCP Data Engineering,{' '}
+            <span class="editorial-italic text-[var(--accent)] font-normal">the practical way.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
+            No toy CSV scripts. Every track walks through production-grade Google Cloud architectures with real BigQuery cost profiling, streaming failure modes, and Terraform repositories.
+          </p>
+
+          <div class="flex flex-wrap gap-6 pt-2 font-mono text-xs sm:text-sm text-[var(--text-secondary)]">
+            <div><span class="text-[var(--text-primary)] font-semibold">{COURSES.length}</span> tracks</div>
+            <span>·</span>
+            <div><span class="text-[var(--text-primary)] font-semibold">{totalLessons}</span> planned lessons</div>
+            <span>·</span>
+            <div><span class="text-[var(--text-primary)] font-semibold">1</span> GitHub repo each</div>
+          </div>
+        </div>
+
+        <!-- Giant $0 Graphic Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 sm:p-10 text-center">
+            <div class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">Price forever</div>
+            <div class="mt-2 font-display text-8xl sm:text-[120px] font-bold leading-none tracking-tighter text-[var(--accent)]">
+              $0
+            </div>
+            <p class="mt-4 text-sm text-[var(--text-secondary)]">
+              Free to read, fork, and deploy in your own Google Cloud sandbox.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Courses List Band -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+          <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+          Curriculum
+        </div>
+        <h2 class="mt-3 font-display text-3xl sm:text-4xl font-semibold text-[#0f1115]">
+          Where should you <span class="editorial-italic text-[#4C33D8] font-normal">start?</span>
+        </h2>
+      </div>
+
+      <div class="mt-12 space-y-8">
+        {COURSES.map((course) => {
+          const linkedPosts = posts.filter((p) => p.data.course?.slug === course.slug);
+          return (
+            <div
+              id={course.slug}
+              class="scroll-mt-24 rounded-3xl border border-black/12 bg-white p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
+              <div class="lg:col-span-7 space-y-5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-mono text-sm font-semibold text-[#4C33D8]">{course.number}</span>
+                  <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#4C33D8]/10 text-[#4C33D8]">
+                    {course.level}
+                  </span>
+                  <span class="font-mono text-xs px-2.5 py-0.5 rounded-full border border-black/12 text-[#54595f]">
+                    {course.lessons} lessons · {course.hours}
+                  </span>
+                  {course.status === 'waitlist' && (
+                    <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#E07A5F]/15 text-[#c55336]">
+                      Waitlist open
+                    </span>
+                  )}
+                </div>
+
+                <h3 class="font-display text-2xl sm:text-3xl font-semibold text-[#0f1115]">
+                  {course.title}
+                </h3>
+                <p class="text-sm sm:text-base text-[#54595f] leading-relaxed">
+                  {course.description}
+                </p>
+
+                <div class="flex flex-wrap gap-2">
+                  {course.topics.map((t) => (
+                    <span class="text-xs px-3 py-1 rounded-full bg-[#f4f3f6] text-[#3a3f47] font-medium">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center gap-4">
+                  {linkedPosts.length > 0 ? (
+                    <a
+                      href={`/blog/${linkedPosts[0].id}/`}
+                      class="pill-cta pl-5 pr-1.5 py-2 text-sm bg-[#0f1115] text-white hover:bg-[#4C33D8]"
+                    >
+                      <span>Start reading Lesson {linkedPosts[0].data.course?.lesson}</span>
+                      <span class="pill-arrow w-7 h-7 bg-[#A596FB] text-[#0a0a0d] text-xs font-bold">→</span>
+                    </a>
+                  ) : (
+                    <a
+                      href="/#newsletter"
+                      class="pill-cta pl-5 pr-1.5 py-2 text-sm bg-[#0f1115] text-white hover:bg-[#4C33D8]"
+                    >
+                      <span>Join waitlist via newsletter</span>
+                      <span class="pill-arrow w-7 h-7 bg-[#A596FB] text-[#0a0a0d] text-xs font-bold">→</span>
+                    </a>
+                  )}
+
+                  <a
+                    href={course.repoUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="text-sm font-medium text-[#0f1115] hover:text-[#4C33D8] underline underline-offset-4"
+                  >
+                    Companion GitHub repo ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- Module Syllabus Breakdown -->
+              <div class="lg:col-span-5 rounded-2xl bg-[#f4f3f6] border border-black/10 p-5 sm:p-6">
+                <div class="font-mono text-xs uppercase tracking-wider text-[#696f7b] mb-4">
+                  Modules overview
+                </div>
+                <ol class="divide-y divide-black/10">
+                  {course.modules.map((mod, mIdx) => (
+                    <li class="py-3 flex items-baseline justify-between gap-4 text-sm">
+                      <div class="flex items-baseline gap-2.5">
+                        <span class="font-mono text-xs text-[#4C33D8]">0{mIdx + 1}</span>
+                        <span class="font-medium text-[#0f1115]">{mod.title}</span>
+                      </div>
+                      <span class="font-mono text-xs text-[#696f7b] shrink-0">{mod.lessons} lessons</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,63 @@
+# Free Git-backed browser editor config for https://app.pagescms.org
+# Sign in with GitHub at app.pagescms.org to write/edit posts and upload images from any browser.
+media:
+  input: public/images/posts
+  output: /images/posts
+
+content:
+  - name: blog
+    label: Blog Posts
+    type: collection
+    path: src/content/blog
+    view:
+      fields: [title, category, pubDate, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary (SEO & LinkedIn Preview)
+        type: text
+        required: true
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+      - name: category
+        label: Primary Category
+        type: select
+        options:
+          values:
+            - BigQuery
+            - Dataflow
+            - Cloud Composer
+            - Snowflake
+            - Terraform
+            - Architecture
+            - FinOps
+            - AI & DataOps
+        default: BigQuery
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: readingTime
+        label: Reading Time
+        type: string
+        default: "8 min read"
+      - name: featured
+        label: Featured on Homepage
+        type: boolean
+        default: false
+      - name: draft
+        label: Draft (hide from live site)
+        type: boolean
+        default: false
+      - name: repoUrl
+        label: Companion GitHub Repo URL
+        type: string
+        default: "https://github.com/Nikesh002"
+      - name: body
+        label: Article Content (Markdown)
+        type: rich-text

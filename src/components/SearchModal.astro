@@ -1,0 +1,207 @@
+---
+import { SITE } from '../config/site';
+---
+
+<div
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-title"
+  class="hidden fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/70 backdrop-blur-sm"
+>
+  <div class="w-full max-w-2xl rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-2xl overflow-hidden">
+    <!-- Input row -->
+    <div class="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-hairline)]">
+      <svg class="w-5 h-5 text-[var(--accent)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+      </svg>
+      <label id="search-modal-title" for="search-modal-input" class="sr-only">
+        Search articles and pages
+      </label>
+      <input
+        id="search-modal-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Search BigQuery, Dataflow, dbt, Terraform, guides..."
+        class="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+      />
+      <button
+        type="button"
+        id="close-search-btn"
+        class="font-mono text-[11px] px-2 py-1 rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+      >
+        Esc
+      </button>
+    </div>
+
+    <!-- Suggested chips -->
+    <div id="search-suggestions" class="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-wrap items-center gap-2">
+      <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mr-1">Popular:</span>
+      {SITE.suggestedSearches.map((chip) => (
+        <button
+          type="button"
+          data-search-chip={chip}
+          class="text-xs px-2.5 py-1 rounded-full border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+        >
+          {chip}
+        </button>
+      ))}
+    </div>
+
+    <!-- Results list -->
+    <div id="search-results" class="max-h-[52vh] overflow-y-auto divide-y divide-[var(--border-hairline)]">
+      <div class="p-6 text-center text-sm text-[var(--text-muted)]">
+        Start typing to search articles, courses, and open-source kits.
+      </div>
+    </div>
+
+    <!-- Footer hints -->
+    <div class="px-4 py-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
+      <div class="flex items-center gap-3">
+        <span>↑↓ navigate</span>
+        <span>↵ open</span>
+        <span>esc close</span>
+      </div>
+      <span>Instant static index</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-modal-input');
+    const resultsEl = document.getElementById('search-results');
+    const openBtns = document.querySelectorAll('#open-search-btn, [data-open-search]');
+    const closeBtn = document.getElementById('close-search-btn');
+    let indexData = null;
+    let activeIdx = -1;
+
+    async function loadIndex() {
+      if (indexData) return indexData;
+      try {
+        const res = await fetch('/search-index.json');
+        indexData = await res.json();
+      } catch {
+        indexData = [];
+      }
+      return indexData;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[c]));
+    }
+
+    function renderResults(items, query) {
+      activeIdx = -1;
+      if (!items.length) {
+        resultsEl.innerHTML = `<div class="p-8 text-center text-sm text-[var(--text-muted)]">No results for <span class="text-[var(--text-primary)] font-medium">"${escapeHtml(query)}"</span>. Try BigQuery, Dataflow, or Terraform.</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .slice(0, 10)
+        .map(
+          (item, idx) => `
+          <a href="${escapeHtml(item.url)}" data-result-idx="${idx}" class="search-result-item block px-4 py-3.5 hover:bg-[var(--bg-surface)] transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-medium text-sm text-[var(--text-primary)]">${escapeHtml(item.title)}</span>
+              <span class="shrink-0 font-mono text-[11px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">${escapeHtml(item.type)}</span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] mt-1 line-clamp-1">${escapeHtml(item.description)}</p>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    async function runSearch(query) {
+      const data = await loadIndex();
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        renderResults(data.slice(0, 6), '');
+        return;
+      }
+      const tokens = q.split(/\s+/);
+      const matched = data.filter((item) => {
+        const hay = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      });
+      renderResults(matched, query);
+    }
+
+    async function openModal() {
+      modal?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      await runSearch(input?.value || '');
+      setTimeout(() => input?.focus(), 20);
+    }
+
+    function closeModal() {
+      modal?.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    openBtns.forEach((btn) => btn.addEventListener('click', openModal));
+    closeBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    input?.addEventListener('input', (e) => runSearch(e.target.value));
+
+    document.querySelectorAll('[data-search-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const val = chip.getAttribute('data-search-chip') || '';
+        if (input) {
+          input.value = val;
+          input.focus();
+          runSearch(val);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !inField)) {
+        e.preventDefault();
+        openModal();
+        return;
+      }
+
+      if (modal?.classList.contains('hidden')) return;
+
+      if (e.key === 'Escape') {
+        closeModal();
+        return;
+      }
+
+      const items = resultsEl?.querySelectorAll('.search-result-item');
+      if (!items?.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % items.length;
+        items.forEach((el, i) => el.classList.toggle('bg-[var(--bg-surface)]', i === activeIdx));
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        items.forEach((el, i) => el.classList.toggle('bg-[var(--bg-surface)]', i === activeIdx));
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        e.preventDefault();
+        items[activeIdx].click();
+      }
+    });
+  })();
+</script>

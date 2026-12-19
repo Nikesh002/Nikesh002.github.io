@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { getPublishedPosts, formatDate, getTopicCounts, slugifyTopic } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const topics = getTopicCounts(posts);
+---
+
+<BaseLayout
+  title={`Blog — ${SITE.brandName}`}
+  description="All Google Cloud Data Engineering articles covering BigQuery, Dataflow, Pub/Sub, Cloud Composer, dbt, and Terraform."
+  currentPath="/blog/"
+>
+  <!-- Dark Blog Header Hero -->
+  <section class="bg-[var(--bg-canvas)] pt-10 pb-16 sm:pt-14 sm:pb-20">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="text-xs font-mono text-[var(--text-muted)] flex items-center gap-2">
+        <a href="/" class="hover:text-[var(--text-primary)] transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-[var(--text-primary)]">Blog</span>
+      </nav>
+
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Intro & Search Trigger -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+            The blog
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-semibold text-[var(--text-primary)] leading-tight">
+            All <span class="editorial-italic text-[var(--accent)] font-normal">articles</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
+            Production lessons on BigQuery optimization, streaming pipelines, Medallion ELT, and GCP infrastructure—every post paired with runnable code.
+          </p>
+
+          <!-- Full-width Search Trigger -->
+          <button
+            type="button"
+            data-open-search
+            class="w-full max-w-xl flex items-center justify-between px-4 py-3.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm text-[var(--text-muted)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <span class="inline-flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              </svg>
+              Search {posts.length} articles...
+            </span>
+            <kbd class="font-mono text-xs px-2 py-0.5 rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)]">
+              /
+            </kbd>
+          </button>
+        </div>
+
+        <!-- Right Browse by Topic with Leader Lines -->
+        <div class="lg:col-span-5 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+          <div class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] mb-4">
+            Browse by topic
+          </div>
+          <ul class="space-y-2.5" id="topic-filter-list">
+            <li>
+              <button
+                type="button"
+                data-topic-filter="all"
+                class="topic-filter-btn w-full flex items-baseline text-sm font-medium text-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                <span>All topics</span>
+                <span class="leader-line"></span>
+                <span class="font-mono text-xs">{posts.length}</span>
+              </button>
+            </li>
+            {topics.map((t) => (
+              <li>
+                <button
+                  type="button"
+                  data-topic-filter={slugifyTopic(t.name)}
+                  class="topic-filter-btn w-full flex items-baseline text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <span>{t.name}</span>
+                  <span class="leader-line"></span>
+                  <span class="font-mono text-xs text-[var(--text-muted)]">{t.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Light Rounded-Top Articles Band -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] py-14 sm:py-20">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-black/12">
+        <p id="blog-count-label" class="font-mono text-xs sm:text-sm text-[#54595f]">
+          Sorted by latest · showing {posts.length} of {posts.length} articles
+        </p>
+        <button
+          type="button"
+          id="reset-topic-btn"
+          class="hidden text-xs font-mono text-[#4C33D8] hover:underline cursor-pointer"
+        >
+          Clear topic filter ×
+        </button>
+      </div>
+
+      <div id="blog-post-list" class="divide-y divide-black/12">
+        {posts.map((post, idx) => {
+          const allTopics = [post.data.category, ...post.data.tags].map(slugifyTopic).join(',');
+          return (
+            <>
+              <article
+                data-post-item
+                data-topics={allTopics}
+                class="py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center group"
+              >
+                <div class="lg:col-span-1 font-mono text-sm text-[#727782] group-hover:text-[#4C33D8]">
+                  {String(idx + 1).padStart(2, '0')}
+                </div>
+
+                <div class="lg:col-span-8">
+                  <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#696f7b] mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#4C33D8]/10 text-[#4C33D8] font-medium">
+                      {post.data.category}
+                    </span>
+                    <span>{formatDate(post.data.pubDate)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.data.readingTime}</span>
+                    {post.data.course && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span class="text-[#4C33D8]">Lesson {post.data.course.lesson}</span>
+                      </>
+                    )}
+                  </div>
+                  <h2 class="font-display text-2xl sm:text-[26px] font-semibold text-[#0f1115] group-hover:text-[#4C33D8] transition-colors leading-snug">
+                    <a href={`/blog/${post.id}/`} class="block">
+                      {post.data.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2.5 text-sm sm:text-base text-[#54595f] leading-relaxed max-w-2xl">
+                    {post.data.description}
+                  </p>
+                </div>
+
+                <div class="lg:col-span-2 flex flex-wrap gap-1.5 lg:justify-end">
+                  {post.data.tags.slice(0, 3).map((tag) => (
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-white border border-black/10 text-[#54595f]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div class="lg:col-span-1 flex lg:justify-end">
+                  <a
+                    href={`/blog/${post.id}/`}
+                    aria-label={`Read ${post.data.title}`}
+                    class="w-10 h-10 rounded-full border border-black/15 bg-white flex items-center justify-center text-[#0f1115] group-hover:bg-[#4C33D8] group-hover:text-white group-hover:border-[#4C33D8] transition-all"
+                  >
+                    →
+                  </a>
+                </div>
+              </article>
+
+              {/* Mid-list inline newsletter card after 3rd article */}
+              {idx === 2 && (
+                <div class="py-8">
+                  <div class="rounded-3xl bg-[#0e0e13] text-white p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-lg">
+                      <span class="font-mono text-xs text-[#A596FB] uppercase tracking-wider">
+                        {SITE.newsletter.name}
+                      </span>
+                      <h3 class="mt-2 font-display text-2xl font-semibold">
+                        Get one practical GCP deep-dive <span class="editorial-italic text-[#A596FB] font-normal">every Tuesday.</span>
+                      </h3>
+                      <p class="mt-1.5 text-sm text-[#a3a7b0]">
+                        Join {SITE.newsletter.subscribers}. {SITE.newsletter.openRate}.
+                      </p>
+                    </div>
+                    <form data-newsletter-form class="flex items-center rounded-full border border-white/15 bg-white/5 p-1.5 w-full lg:max-w-md">
+                      <label for="mid-blog-email" class="sr-only">Email</label>
+                      <input
+                        id="mid-blog-email"
+                        type="email"
+                        required
+                        placeholder={SITE.newsletter.placeholder}
+                        class="w-full bg-transparent px-4 py-2 text-sm text-white placeholder:text-[#787d8a] focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        class="pill-cta shrink-0 pl-4 pr-1.5 py-1.5 text-sm bg-[#A596FB] text-[#0a0a0d] font-semibold cursor-pointer"
+                      >
+                        <span>Subscribe</span>
+                        <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">→</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('[data-topic-filter]');
+      const items = document.querySelectorAll('[data-post-item]');
+      const countLabel = document.getElementById('blog-count-label');
+      const resetBtn = document.getElementById('reset-topic-btn');
+
+      function applyFilter(topic, updateUrl = true) {
+        const activeTopic = topic || 'all';
+        let visible = 0;
+
+        items.forEach((el) => {
+          const list = (el.getAttribute('data-topics') || '').split(',');
+          const match = activeTopic === 'all' || list.includes(activeTopic);
+          el.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+
+        buttons.forEach((btn) => {
+          const isSelected = btn.getAttribute('data-topic-filter') === activeTopic;
+          btn.classList.toggle('text-[var(--accent)]', isSelected);
+          btn.classList.toggle('font-medium', isSelected);
+          btn.classList.toggle('text-[var(--text-secondary)]', !isSelected);
+        });
+
+        if (countLabel) {
+          countLabel.textContent =
+            activeTopic === 'all'
+              ? `Sorted by latest · showing ${visible} of ${items.length} articles`
+              : `Filtered by "${activeTopic}" · showing ${visible} of ${items.length} articles`;
+        }
+
+        resetBtn?.classList.toggle('hidden', activeTopic === 'all');
+
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (activeTopic === 'all') url.searchParams.delete('topic');
+          else url.searchParams.set('topic', activeTopic);
+          window.history.replaceState({}, '', url);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter(btn.getAttribute('data-topic-filter')));
+      });
+
+      resetBtn?.addEventListener('click', () => applyFilter('all'));
+
+      const initialTopic = new URLSearchParams(window.location.search).get('topic');
+      if (initialTopic) applyFilter(initialTopic, false);
+    })();
+  </script>
+</BaseLayout>

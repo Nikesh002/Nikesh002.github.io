@@ -1,0 +1,549 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, COURSES, RESOURCES } from '../config/site';
+import { getPublishedPosts, formatDate, getTopicCounts, slugifyTopic } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const topics = getTopicCounts(posts).slice(0, 8);
+const marqueeItems = [...SITE.marqueeTopics, ...SITE.marqueeTopics];
+---
+
+<BaseLayout title={SITE.seo.title} description={SITE.seo.description} currentPath="/">
+  <!-- 1. HERO SECTION -->
+  <section class="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28 bg-[var(--bg-canvas)]">
+    <!-- Subtle radial glow -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-[var(--accent)]/10 blur-[110px]"
+    ></div>
+
+    <div class="relative max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto text-center">
+        <!-- Schedule Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--text-secondary)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse"></span>
+          {SITE.hero.scheduleBadge}
+        </div>
+
+        <!-- Display Headline -->
+        <h1 class="mt-7 font-display text-4xl sm:text-6xl lg:text-[68px] font-semibold leading-[1.06] tracking-tight text-[var(--text-primary)]">
+          {SITE.hero.headlineStart}{' '}
+          <span class="block sm:inline">{SITE.hero.headlineMiddle}</span>{' '}
+          <span class="editorial-italic text-[var(--accent)] font-normal">
+            {SITE.hero.headlineItalic}
+          </span>
+        </h1>
+
+        <!-- Subtitle flanked by subtle decorative GCP data-node SVGs on desktop -->
+        <div class="mt-6 flex items-center justify-center gap-6">
+          <div class="hidden lg:flex w-16 h-16 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] items-center justify-center shrink-0 -rotate-6" aria-hidden="true">
+            <svg class="w-8 h-8 text-[var(--accent)]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="4" y="6" width="8" height="8" rx="2" />
+              <rect x="20" y="6" width="8" height="8" rx="2" />
+              <rect x="12" y="18" width="8" height="8" rx="2" />
+              <path d="M12 10h8M8 14v4l4 2M24 14v4l-4 2" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <p class="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+            {SITE.hero.subtitle}
+          </p>
+
+          <div class="hidden lg:flex w-16 h-16 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] items-center justify-center shrink-0 rotate-6" aria-hidden="true">
+            <svg class="w-8 h-8 text-[#E07A5F]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+              <ellipse cx="16" cy="9" rx="10" ry="4" />
+              <path d="M6 9v7c0 2.2 4.5 4 10 4s10-1.8 10-4V9" />
+              <path d="M6 16v7c0 2.2 4.5 4 10 4s10-1.8 10-4v-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Single-Row Pill Email Capture -->
+        <form
+          data-newsletter-form
+          class="mt-9 max-w-lg mx-auto flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] p-1.5 shadow-sm focus-within:border-[var(--accent)] transition-colors"
+        >
+          <label for="hero-email" class="sr-only">Email address</label>
+          <input
+            id="hero-email"
+            type="email"
+            required
+            placeholder={SITE.newsletter.placeholder}
+            class="w-full bg-transparent px-4 sm:px-5 py-2.5 text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="pill-cta shrink-0 pl-5 pr-2 py-2 text-sm bg-[var(--accent)] text-[#0a0a0d] font-semibold hover:opacity-90 cursor-pointer"
+          >
+            <span>{SITE.newsletter.cta}</span>
+            <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">→</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Bottom Metrics Strip -->
+      <div class="mt-16 pt-8 border-t border-[var(--border-hairline)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10 w-full lg:w-auto">
+          {SITE.hero.metrics.map((m) => (
+            <div class="flex items-baseline gap-3">
+              <span class="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0">
+                {m.value}
+              </span>
+              <span class="text-xs sm:text-sm text-[var(--text-secondary)] leading-snug">
+                {m.label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <a
+          href="/courses/"
+          class="pill-cta shrink-0 pl-4 pr-1.5 py-1.5 text-sm border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+        >
+          <span>Explore free GCP tracks</span>
+          <span class="pill-arrow w-7 h-7 bg-[var(--accent-soft)] text-[var(--accent)] text-xs">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ABOUT ME BAND (Light, rounded-top) -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+        <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+        About me
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <!-- Left Portrait Card -->
+        <div class="lg:col-span-4">
+          <div class="relative rounded-3xl overflow-hidden border border-black/10 bg-gradient-to-br from-[#13131b] via-[#1c1a2e] to-[#2e235c] aspect-[4/4.4] p-7 flex flex-col justify-between text-white shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[#c7bdfc]">
+                GCP Professional DE
+              </span>
+              <span class="font-mono text-xs text-white/50">{SITE.author.yearsExperience}</span>
+            </div>
+
+            <div class="my-auto py-6 flex flex-col items-center text-center">
+              <div class="w-24 h-24 rounded-full bg-[#A596FB]/20 border-2 border-[#A596FB]/60 flex items-center justify-center font-display text-3xl font-semibold text-[#d7cffe]">
+                {SITE.author.initials}
+              </div>
+              <p class="mt-4 font-display text-xl font-semibold">{SITE.author.name}</p>
+              <p class="text-xs text-white/75 mt-1 max-w-[230px] leading-relaxed">{SITE.author.role}</p>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/60">
+              <span>{SITE.author.location}</span>
+              <a
+                href={SITE.author.linkedinUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="text-[#c7bdfc] hover:text-white underline underline-offset-2"
+              >
+                LinkedIn ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Editorial Bio -->
+        <div class="lg:col-span-8 flex flex-col justify-between">
+          <h2 class="font-display text-2xl sm:text-4xl font-medium leading-[1.24] text-[#0f1115]">
+            {SITE.author.bioLead}{' '}
+            <span class="text-[#4C33D8]">{SITE.author.bioHighlight}</span>
+          </h2>
+
+          <p class="mt-6 text-base sm:text-lg text-[#54595f] leading-relaxed max-w-2xl">
+            {SITE.author.bioBody}
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="/about/"
+              class="pill-cta pl-5 pr-1.5 py-2 text-sm bg-[#0f1115] text-white hover:bg-[#1e2028]"
+            >
+              <span>More about me</span>
+              <span class="pill-arrow w-7 h-7 bg-[#A596FB] text-[#0a0a0d] text-xs font-bold">→</span>
+            </a>
+            <a
+              href="/blog/"
+              class="pill-cta pl-5 pr-1.5 py-2 text-sm bg-white text-[#0f1115] border border-black/15 hover:border-[#4C33D8]"
+            >
+              <span>Start reading</span>
+              <span class="pill-arrow w-7 h-7 bg-[#4C33D8]/12 text-[#4C33D8] text-xs font-bold">→</span>
+            </a>
+          </div>
+
+          <!-- Hairline Credential Rows -->
+          <div class="mt-12 border-t border-black/12 divide-y divide-black/12">
+            {SITE.author.credentials.map((cred) => (
+              <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                {cred.url ? (
+                  <a
+                    href={cred.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="font-display font-medium text-base text-[#0f1115] hover:text-[#4C33D8] transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <span>{cred.title}</span>
+                    <span class="text-xs text-[#4C33D8]" aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <span class="font-display font-medium text-base text-[#0f1115]">{cred.title}</span>
+                )}
+                <span class="font-mono text-xs text-[#696f7b]">{cred.meta}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TOPIC MARQUEE / TICKER -->
+  <div class="band-light border-y border-black/10 py-6 overflow-hidden select-none" aria-label="Topics covered">
+    <div class="marquee-track items-center gap-8">
+      {marqueeItems.map((topic) => (
+        <div class="inline-flex items-center gap-8 pr-2">
+          <span
+            class:list={[
+              'text-2xl sm:text-4xl whitespace-nowrap',
+              topic.italic
+                ? 'editorial-italic text-[#4C33D8]'
+                : 'font-display font-semibold text-[#0f1115]',
+            ]}
+          >
+            {topic.name}
+          </span>
+          <span class="w-2.5 h-2.5 rounded-full border-2 border-[#4C33D8]/50 inline-block shrink-0" aria-hidden="true"></span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. FREE COURSES & GUIDES BAND (Dark, rounded-top) -->
+  <section class="band-dark rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-10 py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#9fa4b0]">
+            <span class="w-2 h-2 rounded-full bg-[#A596FB]"></span>
+            Structured learning tracks
+          </div>
+          <h2 class="mt-4 font-display text-3xl sm:text-5xl font-semibold text-white leading-tight">
+            Learn GCP Data Engineering with{' '}
+            <span class="editorial-italic text-[#A596FB] font-normal">free tracks</span>
+          </h2>
+        </div>
+        <a
+          href="/courses/"
+          class="pill-cta self-start md:self-auto pl-4 pr-1.5 py-1.5 text-sm border border-white/15 text-white hover:border-[#A596FB]"
+        >
+          <span>All {COURSES.length} tracks</span>
+          <span class="pill-arrow w-7 h-7 bg-[#A596FB]/15 text-[#A596FB] text-xs">→</span>
+        </a>
+      </div>
+
+      <!-- Numbered Horizontal List Rows -->
+      <div class="mt-12 border-t border-white/10 divide-y divide-white/10">
+        {COURSES.map((course) => (
+          <a
+            href={`/courses/#${course.slug}`}
+            class="group py-7 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center hover:bg-white/[0.02] -mx-4 px-4 rounded-2xl transition-colors"
+          >
+            <div class="lg:col-span-1 font-mono text-sm text-[#787d8a] group-hover:text-[#A596FB] transition-colors">
+              {course.number}
+            </div>
+            <div class="lg:col-span-6">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="font-display text-xl sm:text-2xl font-semibold text-white group-hover:text-[#A596FB] transition-colors">
+                  {course.title}
+                </h3>
+                {course.status === 'waitlist' && (
+                  <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#E07A5F]/15 text-[#F29C84] border border-[#E07A5F]/30">
+                    Waitlist
+                  </span>
+                )}
+              </div>
+              <p class="mt-2 text-sm text-[#a3a7b0] leading-relaxed max-w-2xl">
+                {course.description}
+              </p>
+            </div>
+            <div class="lg:col-span-4 flex flex-wrap items-center gap-2 lg:justify-end">
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/12 text-[#c5c7d0]">
+                {course.lessons} lessons
+              </span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full border border-white/12 text-[#c5c7d0]">
+                {course.hours}
+              </span>
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-[#A596FB]/15 text-[#A596FB]">
+                {course.badge}
+              </span>
+            </div>
+            <div class="lg:col-span-1 flex lg:justify-end">
+              <span class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-white group-hover:bg-[#A596FB] group-hover:text-[#0a0a0d] group-hover:border-[#A596FB] transition-all">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LATEST ARTICLES BAND (Light, rounded-top) -->
+  <section class="band-light rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-20 py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+            <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+            From the blog
+          </div>
+          <h2 class="mt-4 font-display text-3xl sm:text-5xl font-semibold text-[#0f1115]">
+            Latest <span class="editorial-italic text-[#4C33D8] font-normal">articles</span>
+          </h2>
+        </div>
+        <p class="text-sm text-[#54595f] max-w-md">
+          Deep-dive engineering write-ups with copy-pasteable SQL, Apache Beam, dbt, and Terraform snippets.
+        </p>
+      </div>
+
+      <!-- Numbered 01-06 Editorial Article List -->
+      <div class="mt-12 border-t border-black/12 divide-y divide-black/12">
+        {posts.slice(0, 6).map((post, idx) => (
+          <a
+            href={`/blog/${post.id}/`}
+            class="group py-7 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center hover:bg-black/[0.02] -mx-4 px-4 rounded-2xl transition-colors"
+          >
+            <div class="lg:col-span-1 font-mono text-sm text-[#727782] group-hover:text-[#4C33D8]">
+              {String(idx + 1).padStart(2, '0')}
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#696f7b] mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#4C33D8]/10 text-[#4C33D8] font-medium">
+                  {post.data.category}
+                </span>
+                <span>{formatDate(post.data.pubDate)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{post.data.readingTime}</span>
+              </div>
+              <h3 class="font-display text-xl sm:text-2xl font-semibold text-[#0f1115] group-hover:text-[#4C33D8] transition-colors leading-snug">
+                {post.data.title}
+              </h3>
+              <p class="mt-2 text-sm text-[#54595f] line-clamp-2 max-w-2xl">
+                {post.data.description}
+              </p>
+            </div>
+
+            <div class="lg:col-span-3 flex flex-wrap gap-1.5 lg:justify-end">
+              {post.data.tags.slice(0, 3).map((tag) => (
+                <span class="text-xs px-2.5 py-1 rounded-full bg-white border border-black/10 text-[#54595f]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <div class="lg:col-span-1 flex lg:justify-end">
+              <span class="w-10 h-10 rounded-full border border-black/15 bg-white flex items-center justify-center text-[#0f1115] group-hover:bg-[#4C33D8] group-hover:text-white group-hover:border-[#4C33D8] transition-all">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- All Articles CTA + Browse by Topic -->
+      <div class="mt-12 flex flex-col items-center text-center gap-8">
+        <a
+          href="/blog/"
+          class="pill-cta pl-6 pr-2 py-2.5 text-sm bg-[#0f1115] text-white hover:bg-[#1e2028]"
+        >
+          <span>All {posts.length} articles</span>
+          <span class="pill-arrow w-8 h-8 bg-[#A596FB] text-[#0a0a0d] text-xs font-bold">→</span>
+        </a>
+
+        <div class="w-full max-w-3xl pt-6 border-t border-black/10">
+          <p class="font-mono text-xs uppercase tracking-wider text-[#696f7b] mb-4">
+            Browse by topic
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            {topics.map((t) => (
+              <a
+                href={`/blog/?topic=${slugifyTopic(t.name)}`}
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-black/12 text-sm font-medium text-[#0f1115] hover:border-[#4C33D8] hover:text-[#4C33D8] transition-colors"
+              >
+                <span>{t.name}</span>
+                <span class="font-mono text-xs text-[#727782]">{t.count}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. OPEN-SOURCE RESOURCES / PROJECTS BAND (Dark, rounded-top) -->
+  <section class="band-dark rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-30 py-16 sm:py-24">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#9fa4b0]">
+        <span class="w-2 h-2 rounded-full bg-[#E07A5F]"></span>
+        Free and open source
+      </div>
+      <h2 class="mt-4 font-display text-3xl sm:text-5xl font-semibold text-white">
+        Resources I have <span class="editorial-italic text-[#A596FB] font-normal">built</span>
+      </h2>
+
+      <div class="mt-12 space-y-6">
+        {RESOURCES.map((res) => (
+          <div class="rounded-3xl border border-white/10 bg-[#131319] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#787d8a]">
+                  {res.number} / {res.total}
+                </span>
+                <span
+                  class:list={[
+                    'font-mono text-[11px] px-2.5 py-0.5 rounded-full border',
+                    res.accent === 'coral'
+                      ? 'bg-[#E07A5F]/15 text-[#F29C84] border-[#E07A5F]/30'
+                      : 'bg-[#A596FB]/15 text-[#A596FB] border-[#A596FB]/30',
+                  ]}
+                >
+                  {res.badge}
+                </span>
+              </div>
+
+              <div>
+                <h3 class="font-display text-2xl sm:text-3xl font-semibold text-white">
+                  {res.title}
+                </h3>
+                <p class="mt-3 text-sm sm:text-base text-[#a3a7b0] leading-relaxed">
+                  {res.description}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                {res.stats.map((stat) => (
+                  <span class="font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#c5c7d0]">
+                    {stat}
+                  </span>
+                ))}
+              </div>
+
+              <div class="pt-2 flex flex-wrap items-center gap-5">
+                <a
+                  href={res.primaryCta.href}
+                  class:list={[
+                    'pill-cta pl-5 pr-2 py-2 text-sm font-semibold text-[#0a0a0d]',
+                    res.accent === 'coral'
+                      ? 'bg-[#E07A5F] hover:bg-[#e8896f]'
+                      : 'bg-[#A596FB] hover:bg-[#b5a9fc]',
+                  ]}
+                >
+                  <span>{res.primaryCta.label}</span>
+                  <span class="pill-arrow w-7 h-7 bg-[#0a0a0d] text-white text-xs">→</span>
+                </a>
+                <a
+                  href={res.githubUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="text-sm font-medium text-white/80 hover:text-white underline underline-offset-4"
+                >
+                  Star on GitHub ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Terminal / Code Preview Card -->
+            <div class="lg:col-span-6">
+              <div class="rounded-2xl border border-white/10 bg-[#0a0a0e] overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                  </div>
+                  <span class="font-mono text-[11px] text-[#787d8a]">{res.slug}</span>
+                </div>
+                {res.cliCommand && (
+                  <div class="px-4 py-2.5 border-b border-white/10 font-mono text-xs text-[#A596FB] overflow-x-auto whitespace-nowrap">
+                    <span class="text-[#787d8a] select-none">$ </span>{res.cliCommand}
+                  </div>
+                )}
+                <pre class="p-4 font-mono text-xs text-[#cfd3dc] leading-relaxed overflow-x-auto"><code>{res.codePreview}</code></pre>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. NEWSLETTER CTA BAND (Light, rounded-top) -->
+  <section id="newsletter" class="band-light rounded-t-[28px] sm:rounded-t-[40px] -mt-6 relative z-40 py-16 sm:py-24">
+    <div class="max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#54595f]">
+          <span class="w-2 h-2 rounded-full bg-[#4C33D8]"></span>
+          {SITE.newsletter.name}
+        </div>
+        <h2 class="mt-4 font-display text-3xl sm:text-5xl font-semibold text-[#0f1115]">
+          Get the next issue <span class="editorial-italic text-[#4C33D8] font-normal">on Tuesday</span>
+        </h2>
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-mono text-[#54595f]">
+          <span>{SITE.newsletter.subscribers}</span>
+          <span aria-hidden="true">·</span>
+          <span>{SITE.newsletter.openRate}</span>
+          <span aria-hidden="true">·</span>
+          <span>Free · Unsubscribe anytime</span>
+        </div>
+      </div>
+
+      <!-- Email-Client-Styled Subscribe Card -->
+      <div class="mt-10 rounded-3xl border border-black/12 bg-white shadow-sm overflow-hidden">
+        <div class="divide-y divide-black/10">
+          <div class="px-6 py-4 flex items-center gap-4 text-sm">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#727782] w-14 shrink-0">From</span>
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-[#4C33D8] text-white font-display text-xs font-semibold flex items-center justify-center">
+                {SITE.author.initials}
+              </span>
+              <span class="font-medium text-[#0f1115]">{SITE.author.name}</span>
+              <span class="hidden sm:inline text-[#727782]">&lt;{SITE.author.email}&gt;</span>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 flex items-center gap-4 text-sm">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#727782] w-14 shrink-0">When</span>
+            <span class="text-[#0f1115]">{SITE.newsletter.schedule} — BigQuery, Dataflow, dbt & GCP FinOps</span>
+          </div>
+
+          <form data-newsletter-form class="px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#727782] w-14 shrink-0">To</span>
+            <div class="flex-1 flex items-center rounded-full border border-black/15 bg-[#f7f7f9] p-1.5 focus-within:border-[#4C33D8] transition-colors">
+              <label for="nl-email" class="sr-only">Your email address</label>
+              <input
+                id="nl-email"
+                type="email"
+                required
+                placeholder={SITE.newsletter.placeholder}
+                class="w-full bg-transparent px-4 py-2 text-sm text-[#0f1115] placeholder:text-[#727782] focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="pill-cta shrink-0 pl-5 pr-1.5 py-1.5 text-sm bg-[#0f1115] text-white hover:bg-[#4C33D8] cursor-pointer"
+              >
+                <span>Subscribe</span>
+                <span class="pill-arrow w-7 h-7 bg-[#A596FB] text-[#0a0a0d] text-xs font-bold">→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
